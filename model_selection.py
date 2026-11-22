@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import json
 import platform
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
@@ -427,10 +428,13 @@ def run_model_selection(
         portfolio_path = project_root / "portfolio.csv"
     portfolio_path = Path(portfolio_path)
 
-    runs = [
-        fit_candidate(k, project_root, portfolio_path, n_restarts, seed)
-        for k in CANDIDATE_MODELS
-    ]
+    runs = []
+    for k in CANDIDATE_MODELS:
+        print(f"Fitting {k}-state candidate...")
+        runs.append(
+            fit_candidate(k, project_root, portfolio_path, n_restarts, seed)
+        )
+        print(f"Finished {k}-state candidate.")
     data = check_same_data(runs)
     training_symbols = data["training_symbols"]
     test_symbols = data["test_symbols"]
@@ -528,6 +532,27 @@ def run_model_selection(
     }
 
 
+def _save_with_lock_fallback(
+    path: Path,
+    writer: Callable[[Path], None],
+) -> Path:
+    """Write to path, or use a timestamped path when the target is locked."""
+    try:
+        writer(path)
+        return path
+    except PermissionError:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        fallback_path = path.with_name(
+            f"{path.stem}_{timestamp}{path.suffix}"
+        )
+        writer(fallback_path)
+        print(
+            f"Warning: {path.name} is open in another application. "
+            f"Saved this run to {fallback_path.name} instead."
+        )
+        return fallback_path
+
+
 def save_model_selection_outputs(
     results: dict,
     output_dir: str | Path,
@@ -541,8 +566,14 @@ def save_model_selection_outputs(
         "fit_table": output_dir / "fits_by_initialization.csv",
         "summary": output_dir / "model_selection_summary.json",
     }
-    results["comparison_table"].to_csv(paths["comparison_table"], index=False)
-    results["fit_table"].to_csv(paths["fit_table"], index=False)
+    paths["comparison_table"] = _save_with_lock_fallback(
+        paths["comparison_table"],
+        lambda path: results["comparison_table"].to_csv(path, index=False),
+    )
+    paths["fit_table"] = _save_with_lock_fallback(
+        paths["fit_table"],
+        lambda path: results["fit_table"].to_csv(path, index=False),
+    )
 
     for k, model in results["best_models"].items():
         if model is None:
@@ -550,10 +581,18 @@ def save_model_selection_outputs(
         states, symbols = list(model.states), list(model.symbols)
         p_path = output_dir / f"best_transition_matrix_{k}_states.csv"
         e_path = output_dir / f"best_emission_matrix_{k}_states.csv"
-        pd.DataFrame(model.p, index=states, columns=states).to_csv(p_path, index_label="state")
-        pd.DataFrame(model.e, index=states, columns=symbols).to_csv(e_path, index_label="state")
-        paths[f"best_transition_matrix_{k}_states"] = p_path
-        paths[f"best_emission_matrix_{k}_states"] = e_path
+        paths[f"best_transition_matrix_{k}_states"] = _save_with_lock_fallback(
+            p_path,
+            lambda path: pd.DataFrame(
+                model.p, index=states, columns=states
+            ).to_csv(path, index_label="state"),
+        )
+        paths[f"best_emission_matrix_{k}_states"] = _save_with_lock_fallback(
+            e_path,
+            lambda path: pd.DataFrame(
+                model.e, index=states, columns=symbols
+            ).to_csv(path, index_label="state"),
+        )
 
     summary = {
         "run_timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -564,8 +603,13 @@ def save_model_selection_outputs(
         "settings": results["settings"],
         "selection": results["selection"],
     }
-    with open(paths["summary"], "w", encoding="utf-8") as file:
-        json.dump(summary, file, indent=4, default=str)
+    paths["summary"] = _save_with_lock_fallback(
+        paths["summary"],
+        lambda path: path.write_text(
+            json.dumps(summary, indent=4, default=str),
+            encoding="utf-8",
+        ),
+    )
     return paths
 
 
