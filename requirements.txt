@@ -1,8 +1,10 @@
-# Python 3.11
-numpy==1.26.4
-pandas==3.0.6
-scipy==1.17.1
-matplotlib==3.7.3
-yfinance==1.8.0
-pydtmc==8.7.0
+numpy
+pandas
+scipy
+matplotlib
+scikit-learn
+yfinance
+hmmlearn
+pydtmc
+jupyter
 pytest

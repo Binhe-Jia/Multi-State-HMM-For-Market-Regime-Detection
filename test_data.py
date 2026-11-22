@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data import (
+from data import (
     calculate_log_return,
     discretize_market_returns,
     download_market_data,
@@ -57,7 +57,7 @@ def test_download_market_data_passes_all_tickers_to_yfinance():
     )
     downloaded = pd.DataFrame({"placeholder": [1.0]})
 
-    with patch("src.data.yf.download", return_value=downloaded) as mock_download:
+    with patch("data.yf.download", return_value=downloaded) as mock_download:
         result = download_market_data(
             portfolio,
             market_ticker="^GSPTSE",

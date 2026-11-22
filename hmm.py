@@ -1,11 +1,18 @@
-from pydtmc import MarkovChain, HiddenMarkovModel
-from pydtmc.plotting import plot_graph
 from pathlib import Path
 import json
+import sys
+
+import matplotlib
+
+if "ipykernel" not in sys.modules:
+    matplotlib.use("Agg")
+
+from matplotlib import pyplot as plt
+from pydtmc import MarkovChain, HiddenMarkovModel
+from pydtmc.plotting import plot_graph
 import networkx
 import pandas as pd
 import numpy as np
-from matplotlib import pyplot as plt
 import yfinance as yf
 import scipy
 import sklearn as skl

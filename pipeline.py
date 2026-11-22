@@ -6,50 +6,27 @@ notebook. The notebook can then load saved tables and figures for interpretation
 from pathlib import Path
 import pandas as pd
 
-if __package__:
-    from .data import (
-        load_portfolio_input,
-        download_market_data,
-        extract_close_prices,
-        validate_downloaded_data,
-        calculate_log_return,
-        extract_market_returns,
-        split_time_series,
-        fit_return_bins,
-        discretize_market_returns,
-        save_processed_data,
-    )
+from data import (
+    load_portfolio_input,
+    download_market_data,
+    extract_close_prices,
+    validate_downloaded_data,
+    calculate_log_return,
+    extract_market_returns,
+    split_time_series,
+    fit_return_bins,
+    discretize_market_returns,
+    save_processed_data,
+)
 
-    from .hmm import (
-        create_initial_transition_guess,
-        create_initial_emission_guess,
-        fit_discrete_hmm,
-        decode_observations,
-        save_hmm_outputs,
-        save_hmm_visualization,
-    )
-else:
-    from data import (
-        load_portfolio_input,
-        download_market_data,
-        extract_close_prices,
-        validate_downloaded_data,
-        calculate_log_return,
-        extract_market_returns,
-        split_time_series,
-        fit_return_bins,
-        discretize_market_returns,
-        save_processed_data,
-    )
-
-    from hmm import (
-        create_initial_transition_guess,
-        create_initial_emission_guess,
-        fit_discrete_hmm,
-        decode_observations,
-        save_hmm_outputs,
-        save_hmm_visualization,
-    )
+from hmm import (
+    create_initial_transition_guess,
+    create_initial_emission_guess,
+    fit_discrete_hmm,
+    decode_observations,
+    save_hmm_outputs,
+    save_hmm_visualization,
+)
 
 
 def run_pipeline(
@@ -327,9 +304,9 @@ def main() -> None:
     5. Print a short summary of saved paths or fitted matrices. Detailed
        analysis and plotting should remain outside main().
 
-    To run this, run python -m pipline.py
+    To run this, run python pipeline.py from the project root.
     """
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parent
 
     possible_states = [
         "low_risk",
@@ -347,7 +324,7 @@ def main() -> None:
     ]
 
     results = run_pipeline(
-        portfolio_path=project_root / "data" / "portfolio.csv",
+        portfolio_path=project_root / "portfolio.csv",
         market_ticker="^GSPTSE",
         interval="1d",
         period="10y",

@@ -29,7 +29,7 @@ CANDIDATE_MODELS: dict[int, list[str]] = {
     3: ["low", "medium", "high"],
 }
 
-N_RANDOM_RESTARTS = 0          # random starts per model, on top of the pipeline fit
+N_RANDOM_RESTARTS = 0  # random starts per model, on top of the pipeline fit
 RANDOM_SEED = 348
 STAY_PROBABILITY_RANGE = (0.80, 0.98)
 EMISSION_CONCENTRATION = 2.0

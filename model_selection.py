@@ -53,46 +53,25 @@ import pandas as pd
 import pydtmc
 from pydtmc import HiddenMarkovModel
 
-if __package__:
-    from .hmm import (
-        decode_observations,
-        fit_discrete_hmm,
-        validate_probability_matrix,
-    )
-    from .pipeline import run_pipeline
-    from .config import (
-        MARKET_TICKER,
-        INTERVAL,
-        PERIOD,
-        SPLIT_DATE, 
-        POSSIBLE_SYMBOLS,
-        CANDIDATE_MODELS,
-        N_RANDOM_RESTARTS,
-        RANDOM_SEED,
-        STAY_PROBABILITY_RANGE,
-        EMISSION_CONCENTRATION,
-        LOG_LIKELIHOOD_TOLERANCE,
-    )   
-else:
-    from hmm import (
-        decode_observations,
-        fit_discrete_hmm,
-        validate_probability_matrix,
-    )
-    from pipeline import run_pipeline
-    from config import (
-        MARKET_TICKER,
-        INTERVAL,
-        PERIOD,
-        SPLIT_DATE, 
-        POSSIBLE_SYMBOLS,
-        CANDIDATE_MODELS,
-        N_RANDOM_RESTARTS,
-        RANDOM_SEED,
-        STAY_PROBABILITY_RANGE,
-        EMISSION_CONCENTRATION,
-        LOG_LIKELIHOOD_TOLERANCE,
-    )   
+from hmm import (
+    decode_observations,
+    fit_discrete_hmm,
+    validate_probability_matrix,
+)
+from pipeline import run_pipeline
+from config import (
+    MARKET_TICKER,
+    INTERVAL,
+    PERIOD,
+    SPLIT_DATE,
+    POSSIBLE_SYMBOLS,
+    CANDIDATE_MODELS,
+    N_RANDOM_RESTARTS,
+    RANDOM_SEED,
+    STAY_PROBABILITY_RANGE,
+    EMISSION_CONCENTRATION,
+    LOG_LIKELIHOOD_TOLERANCE,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -445,7 +424,7 @@ def run_model_selection(
     """
     project_root = Path(project_root)
     if portfolio_path is None:
-        portfolio_path = project_root / "data" / "portfolio.csv"
+        portfolio_path = project_root / "portfolio.csv"
     portfolio_path = Path(portfolio_path)
 
     runs = [
@@ -598,7 +577,7 @@ def main() -> None:
     outputs/tables/hmm_3_states/, and the comparison to
     outputs/tables/model_selection/.
     """
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parent
     results = run_model_selection(project_root)
     paths = save_model_selection_outputs(
         results, project_root / "outputs" / "tables" / "model_selection"
@@ -621,4 +600,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

@@ -319,8 +319,8 @@ def main() -> None:
     Run an end-to-end smoke test of the market-data pipeline.
     Note this is just a test for the data.py functionality, and we still allow customized input
     """
-    project_root = Path(__file__).resolve().parents[1]
-    csv_path = project_root / "data" / "portfolio.csv"
+    project_root = Path(__file__).resolve().parent
+    csv_path = project_root / "portfolio.csv"
 
     market_ticker = "^GSPTSE"
     interval = "1d"

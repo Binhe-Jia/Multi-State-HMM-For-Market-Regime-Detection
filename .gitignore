@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Downloaded data and generated results
+data/raw/*
+data/processed/*
+outputs/figures/*
+outputs/tables/*
+
+# Keep folder documentation under version control
+!data/raw/README.md
+!data/processed/README.md
+!outputs/figures/README.md
+!outputs/tables/README.md

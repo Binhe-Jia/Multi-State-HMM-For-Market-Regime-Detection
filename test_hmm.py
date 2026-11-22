@@ -6,7 +6,34 @@ import numpy as np
 import pandas as pd
 from pydtmc import HiddenMarkovModel
 
-from src.hmm import save_hmm_outputs
+from hmm import (
+    create_initial_emission_guess,
+    save_hmm_outputs,
+    save_hmm_visualization,
+)
+
+
+def test_initial_emission_guess_supports_flexible_dimensions():
+    symbols = [
+        "large_loss",
+        "medium_loss",
+        "small_loss",
+        "neutral",
+        "small_gain",
+        "medium_gain",
+        "large_gain",
+    ]
+
+    emission_guess = create_initial_emission_guess(
+        symbols,
+        number_of_states=3,
+    )
+
+    assert emission_guess.shape == (3, 7)
+    np.testing.assert_allclose(emission_guess.sum(axis=1), 1.0)
+    assert emission_guess[0, 3] > emission_guess[0, 0]
+    assert emission_guess[2, 0] > emission_guess[2, 3]
+    assert emission_guess[2, -1] > emission_guess[2, 3]
 
 
 def test_save_hmm_outputs_writes_parameters_and_decoding_results(tmp_path):
@@ -77,3 +104,31 @@ def test_save_hmm_outputs_writes_parameters_and_decoding_results(tmp_path):
     assert summary["states"] == states
     assert summary["symbols"] == symbols
     assert summary["log_probability"] == -4.5
+
+
+def test_save_hmm_visualization_writes_png(tmp_path):
+    model = HiddenMarkovModel(
+        np.array(
+            [
+                [0.9, 0.1],
+                [0.2, 0.8],
+            ]
+        ),
+        np.array(
+            [
+                [0.2, 0.6, 0.2],
+                [0.4, 0.2, 0.4],
+            ]
+        ),
+        ["low_risk", "high_risk"],
+        ["negative", "neutral", "positive"],
+    )
+
+    output_path = save_hmm_visualization(
+        model,
+        tmp_path / "hmm_model.png",
+    )
+
+    assert output_path.is_file()
+    assert output_path.suffix == ".png"
+    assert output_path.stat().st_size > 0
