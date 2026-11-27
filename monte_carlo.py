@@ -171,7 +171,7 @@ def main() -> None:
 
     results = sim_hmm(
         model=model,
-        initial_state="medium_risk",
+        initial_state="low_risk",
         steps=100,
         seed=348
     )
