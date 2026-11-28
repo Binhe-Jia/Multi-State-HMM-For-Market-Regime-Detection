@@ -1,0 +1,14 @@
+ticker,weight,name,sector,risk_bucket
+RY.TO,0.12,Royal Bank of Canada,Financials,large_cap_core
+TD.TO,0.08,Toronto-Dominion Bank,Financials,large_cap_core
+ENB.TO,0.10,Enbridge,Energy,large_cap_core
+CNR.TO,0.08,Canadian National Railway,Industrials,large_cap_core
+FTS.TO,0.07,Fortis,Utilities,large_cap_core
+ATD.TO,0.07,Alimentation Couche-Tard,Consumer Staples,large_cap_core
+CNQ.TO,0.08,Canadian Natural Resources,Energy,large_cap_core
+AEM.TO,0.07,Agnico Eagle Mines,Materials,large_cap_core
+SHOP.TO,0.10,Shopify,Information Technology,higher_volatility
+CLS.TO,0.08,Celestica,Information Technology,higher_volatility
+AC.TO,0.07,Air Canada,Industrials,higher_volatility
+HUT.TO,0.04,Hut 8,Information Technology,higher_volatility
+LSPD.TO,0.04,Lightspeed Commerce,Information Technology,higher_volatility
