@@ -6,25 +6,6 @@ Candidate models
     3 states: ["low", "medium", "high"]
 States are listed from lower to higher risk, as run_pipeline() requires.
 
-Design (fixed before looking at any test-period result)
--------------------------------------------------------
-* One chronological split at SPLIT_DATE = 2024-01-01. There are no folds.
-* Each candidate is first run through run_pipeline(), so it uses exactly the
-  same data preparation, bin fitting, initial guess, fitting and decoding as
-  the rest of the project. Each run saves to its own folder
-  (outputs/tables/hmm_2_states/, outputs/tables/hmm_3_states/).
-* Responsibility "fit each state count from multiple random
-  initializations": after the pipeline fit, the same model is refitted from
-  N_RANDOM_RESTARTS random starting points with fit_discrete_hmm(), using the
-  pipeline run's own training symbols (same data, no extra download).
-* Responsibility "retain converged fits and record log likelihoods":
-  every start is recorded; failed starts are kept with their error message
-  and excluded from the comparison.
-* Responsibility "compare with justified criteria": the model is chosen by
-  BIC on the TRAINING period only (AIC and log likelihood are also reported).
-  The test-period (2024+) log likelihood is reported for information only and
-  is NOT used to choose, following rule 6 of the project outline.
-
 Initial-state distribution
 --------------------------
 PyDTMC does not estimate an initial distribution; it uses a uniform one for
